@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: debugai
+    runtime: node
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm run render:build
+    startCommand: pnpm run render:start
+    healthCheckPath: /api/healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.13.0
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: debugai-db
+          property: connectionString
+databases:
+  - name: debugai-db
+    databaseName: debugai
+    user: debugai

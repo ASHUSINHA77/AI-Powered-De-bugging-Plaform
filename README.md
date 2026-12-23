@@ -1,37 +1,25 @@
-# AI-Powered Debugging Platform 🛠️🤖
+# DebugAI
 
-A high-performance, full-stack web application designed to automate code troubleshooting, streamline stack trace analysis, and optimize developer workflows. By integrating advanced AI reasoning into a robust backend pipeline, the platform eliminates manual debugging overhead and provides real-time, syntax-highlighted diagnostic logs.
+DebugAI stores debugging sessions and asks Gemini to explain errors and suggest corrected code.
 
----
+## Deploy on Render
 
-## 🚀 Key Features
+1. Create a GitHub repository for this folder and push its contents. Keep `.env` files and API keys out of Git.
+2. In Render, choose **New > Blueprint** and connect the repository. Render reads `render.yaml` and provisions the web service and PostgreSQL database.
+3. Enter `GEMINI_API_KEY` when prompted. Render generates `SESSION_SECRET` and supplies `DATABASE_URL` from the database.
+4. Review service and database pricing before applying the Blueprint. Deploy and open the web service URL.
+5. Check `/api/healthz`, register an account, create a session and run AI analysis.
 
-*   **AI-Driven Troubleshooting Engine:** Integrates the Gemini API within the backend pipeline to parse stack traces and code submissions, reducing manual troubleshooting time by 40%.
-*   **Responsive Developer Dashboard:** A clean, intuitive React frontend that allows users to manage code submissions and review syntax-highlighted AI troubleshooting logs seamlessly.
-*   **Optimized Data Pipelining:** Built with secure Node.js and Express.js RESTful APIs engineered to pipeline data payloads cleanly, reducing server processing latency by 15%.
-*   **High-Efficiency Database Layer:** Features a relational PostgreSQL database schema optimized for complex tracking, accelerating query retrieval speeds by 25%.
+The server runs the initial database migration at startup. Future schema changes should add a versioned migration in `lib/db/src/migrate.ts`. The migration requires permission to create tables and indexes.
 
----
+## Local development
 
-## 🛠️ Tech Stack & Architecture
+Install Node.js 24 and pnpm 11.25.0, then run `pnpm install --frozen-lockfile`.
+Set `DATABASE_URL`, `GEMINI_API_KEY`, `SESSION_SECRET` and `PORT=5000` in your shell. Start the API with `pnpm --filter @workspace/api-server dev`.
+For the frontend, set `PORT=5173` and `BASE_PATH=/` and run `pnpm --filter @workspace/debugai dev` in a second terminal. The Vite development proxy forwards `/api` to port 5000.
 
-*   **Frontend:** React, HTML5, CSS3 (Responsive Design, Syntax Highlighting)
-*   **Backend:** Node.js, Express.js (RESTful API Architecture)
-*   **AI Integration:** Gemini API (Automated Stack Trace & Code Analysis)
-*   **Database:** PostgreSQL (Relational Schema Design & Query Optimization)
+## Production notes
 
----
+Submitted code and error messages are sent to Google Gemini when analysis is requested. Avoid submitting secrets or confidential code without appropriate authorization. Review provider data handling and set Google API quotas and billing alerts before inviting users.
 
-## 📦 Project Structure Overview
-
-```text
-├── src/                  # React Frontend Application
-│   ├── components/       # Code submission forms, log visualizers, layout panels
-│   ├── App.tsx           # Primary dashboard entry point
-│   └── main.tsx          # Client-side DOM mounting
-├── server/               # Node.js & Express Backend
-│   ├── routes/           # RESTful API endpoints for code payloads & AI streaming
-│   ├── controllers/      # Logic handling Gemini API integration
-│   └── db/               # PostgreSQL schema configurations and connection pooling
-├── package.json          # Node dependencies and build scripts
-└── README.md             # Project documentation
+The app uses PostgreSQL for shared request limits. Use a managed database with backups appropriate to your plan. Generated fixes should be reviewed before use.
