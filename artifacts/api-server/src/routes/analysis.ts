@@ -3,7 +3,7 @@ import { db, debugSessionsTable, analysisResultsTable } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
 import { AnalyzeSessionParams, GetAnalysisParams } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
-import { analyzeCode } from "../lib/gemini";
+import { analyzeCode, describeAnalysisError } from "../lib/gemini";
 
 import { rateLimit } from "../middlewares/limit";
 
@@ -54,12 +54,13 @@ router.post("/sessions/:id/analyze", requireAuth, analysisLimit, async (req: Aut
 
     res.json(analysis);
   } catch (err) {
-    req.log.error({ err }, "AI analysis failed");
+    const message = describeAnalysisError(err);
+    req.log.error({ message }, "AI analysis failed");
     await db
       .update(debugSessionsTable)
       .set({ status: "failed" })
       .where(eq(debugSessionsTable.id, session.id));
-    res.status(503).json({ error: "AI analysis failed. Check that GEMINI_API_KEY is set." });
+    res.status(503).json({ error: message });
   }
 });
 

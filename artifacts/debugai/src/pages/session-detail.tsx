@@ -33,8 +33,8 @@ export default function SessionDetail() {
         toast({ title: "Analysis Complete", description: "Root cause identified." });
         queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey(id) });
       },
-      onError: () => {
-        toast({ title: "Analysis Failed", description: "Could not complete analysis.", variant: "destructive" });
+      onError: (error) => {
+        toast({ title: "Analysis Failed", description: error instanceof Error ? error.message : "Could not complete analysis.", variant: "destructive" });
       }
     });
   };
