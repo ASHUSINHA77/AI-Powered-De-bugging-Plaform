@@ -93,12 +93,22 @@ export default function SessionDetail() {
           {/* Left Column: Inputs */}
           <div className="space-y-6">
             <Card className="bg-card border-border overflow-hidden">
-              <CardHeader className="bg-muted/30 border-b border-border py-3">
-                <CardTitle className="text-sm font-mono flex items-center">
-                  <Code2 className="h-4 w-4 mr-2 text-primary" />
-                  Source Code
-                </CardTitle>
-              </CardHeader>
+              <CardHeader className="bg-muted/30 border-b border-border py-3 flex flex-row items-center justify-between">
+  <CardTitle className="text-sm font-mono flex items-center">
+    <Code2 className="h-4 w-4 mr-2 text-primary" />
+    Source Code
+  </CardTitle>
+
+  <Button
+    variant="ghost"
+    size="sm"
+    className="h-7 text-xs font-mono"
+    onClick={() => copyToClipboard(session.code)}
+  >
+    <Copy className="h-3 w-3 mr-1" />
+    Copy Code
+  </Button>
+</CardHeader>
               <CardContent className="p-0">
                 <pre className="p-4 text-sm font-mono overflow-x-auto text-foreground/90">
                   {session.code}

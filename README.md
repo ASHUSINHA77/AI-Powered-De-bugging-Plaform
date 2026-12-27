@@ -99,67 +99,90 @@ DebugAI follows a frontend-backend architecture with AI integration and persiste
        RESULTS TO USER
 ```
 
-## ⚙️ Getting Started
+## ⚙️ Run Locally in VS Code
 
-Follow these steps to run DebugAI locally.
-
-### Prerequisites
-
-Make sure you have the following installed:
+### 1. Install prerequisites
 
 - Node.js 24
 - pnpm 11.25.0
-- PostgreSQL
-- Google Gemini API Key
+- PostgreSQL, running locally
+- A Google Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/ASHUSINHA77/AI-Powered-De-bugging-Plaform.git
-```
-
-### 2. Navigate to the Project
+Open this project folder in VS Code and open its integrated terminal. Check the versions.
 
 ```bash
-cd AI-Powered-De-bugging-Plaform
+node --version
+pnpm --version
 ```
 
-### 3. Install Dependencies
+If pnpm is not installed, enable it with Corepack if available.
+
+```bash
+corepack enable
+corepack prepare pnpm@11.25.0 --activate
+```
+
+### 2. Install dependencies
+
+From the project root, run
 
 ```bash
 pnpm install --frozen-lockfile
 ```
 
-### 4. Configure Environment Variables
+### 3. Prepare PostgreSQL
 
-Configure the following variables in your local environment:
+Start your local PostgreSQL server. Create an empty database named `debugai` using pgAdmin or, if your local PostgreSQL user has permission, run
 
-```env
-DATABASE_URL=your_postgresql_connection_string
-GEMINI_API_KEY=your_gemini_api_key
-SESSION_SECRET=your_session_secret
+```bash
+createdb debugai
+```
+
+Use the connection URL for your local PostgreSQL user in the next step. The backend creates the application tables when it starts.
+
+### 4. Configure local environment variables
+
+Create a file named `.env` in the project root. Replace the placeholders with your own values.
+
+```bash
+DATABASE_URL='postgresql://YOUR_USER:YOUR_PASSWORD@localhost:5432/debugai'
+GEMINI_API_KEY='YOUR_GEMINI_API_KEY'
+SESSION_SECRET='YOUR_RANDOM_SECRET'
 PORT=5000
 ```
 
-**Important:** Never commit your actual API keys, passwords, or `.env` files to GitHub.
+Generate a random session secret with `openssl rand -hex 32` and paste the result into `SESSION_SECRET`. If your local PostgreSQL uses a different authentication method, use its actual connection URL.
 
-### 5. Start the Backend
+Keep `.env` private. It is ignored by Git. The backend reads environment variables from the shell, so load the file in the backend terminal before starting it.
+
+### 5. Start the backend
+
+In the first terminal, from the project root, run
 
 ```bash
+set -a
+source .env
+set +a
 pnpm --filter @workspace/api-server dev
 ```
 
-### 6. Start the Frontend
+Leave this terminal running. The API listens on port 5000.
 
-Open another terminal and run:
+### 6. Start the frontend
+
+Open a second VS Code terminal in the project root and run
 
 ```bash
-PORT=5173
-BASE_PATH=/
-pnpm --filter @workspace/debugai dev
+PORT=5173 BASE_PATH=/ pnpm --filter @workspace/debugai dev
 ```
 
-The Vite development proxy forwards `/api` requests to the backend running on port 5000.
+Open [http://localhost:5173](http://localhost:5173) in your browser. The frontend forwards API requests to the backend on port 5000.
+
+### 7. Try the app
+
+Register a local account, create a session, and click **Run AI Analysis**. Gemini analysis requires a working API key and available quota.
+
+To stop either server, press `Ctrl+C` in its terminal. If the database connection fails, check that PostgreSQL is running and that `DATABASE_URL` matches your local database. If analysis fails, check the backend terminal and your Gemini API configuration.
 
 ## ☁️ Deployment
 
